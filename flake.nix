@@ -26,7 +26,9 @@
         mdl
       ];
 
+      # TODO: fix then when things are redeployed
       env.KAPP_NAMESPACE = "kapp";
+      # env.KAPP_NAMESPACE = "default";
     };
   };
 }
