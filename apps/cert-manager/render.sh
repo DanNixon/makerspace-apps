@@ -6,11 +6,12 @@
   echo "#"
   echo
 
+  # https://artifacthub.io/packages/helm/cert-manager/cert-manager
   helm template \
     cert-manager \
     cert-manager \
     --repo https://charts.jetstack.io \
-    --version "1.17.1" \
+    --version "v1.21.3" \
     --namespace cert-manager \
     --values src/values.yml
 

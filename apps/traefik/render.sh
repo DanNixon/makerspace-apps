@@ -6,11 +6,12 @@
   echo "#"
   echo
 
+  # https://artifacthub.io/packages/helm/traefik/traefik
   helm template \
     traefik \
     traefik \
     --repo https://helm.traefik.io/traefik \
-    --version "35.0.0" \
+    --version "43.0.0" \
     --namespace traefik \
     --include-crds \
     --values src/values.yml

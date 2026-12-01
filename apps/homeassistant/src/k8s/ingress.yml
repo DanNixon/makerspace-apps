@@ -6,8 +6,8 @@ metadata:
   namespace: homeassistant
 spec:
   secretName: tls-cert
-  duration: 2160h # 90d
-  renewBefore: 720h # 30d
+  duration: 720h # 30d
+  renewBeforePercentage: 40
   privateKey:
     rotationPolicy: Always
   issuerRef:

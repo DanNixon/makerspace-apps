@@ -9,11 +9,11 @@ kind: ServiceAccount
 automountServiceAccountToken: false
 metadata:
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
-  name: grafana
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
+  name: grafana-community
   namespace: grafana
 
 ---
@@ -22,11 +22,11 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
-  name: grafana-config-dashboards
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
+  name: grafana-community-config-dashboards
   namespace: grafana
 data:
   provider.yaml: |-
@@ -49,13 +49,13 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: grafana
+  name: grafana-community
   namespace: grafana
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
 data:
   
   grafana.ini: |
@@ -64,8 +64,6 @@ data:
     [auth.anonymous]
     enabled = true
     organization = Main Org.
-    [grafana_net]
-    url = https://grafana.net
     [log]
     mode = console
     [paths]
@@ -73,21 +71,25 @@ data:
     logs = /var/log/grafana
     plugins = /var/lib/grafana/plugins
     provisioning = /etc/grafana/provisioning
+    [plugins]
+    preinstall_auto_update = false
     [server]
     domain = ''
+    [unified_storage]
+    index_path = /var/lib/grafana-search/bleve
 
 ---
 # Source: grafana/templates/pvc.yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: grafana
+  name: grafana-community
   namespace: grafana
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
   finalizers:
     - kubernetes.io/pvc-protection
 spec:
@@ -103,11 +105,11 @@ kind: ClusterRole
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
-  name: grafana-clusterrole
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
+  name: grafana-community-clusterrole
 rules:
   - apiGroups: [""] # "" indicates the core API group
     resources: ["configmaps", "secrets"]
@@ -118,114 +120,78 @@ rules:
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: grafana-clusterrolebinding
+  name: grafana-community-clusterrolebinding
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
 subjects:
   - kind: ServiceAccount
-    name: grafana
+    name: grafana-community
     namespace: grafana
 roleRef:
   kind: ClusterRole
-  name: grafana-clusterrole
+  name: grafana-community-clusterrole
   apiGroup: rbac.authorization.k8s.io
-
----
-# Source: grafana/templates/role.yaml
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: grafana
-  namespace: grafana
-  labels:
-    helm.sh/chart: grafana-8.12.0
-    app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
-rules: []
-
----
-# Source: grafana/templates/rolebinding.yaml
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: grafana
-  namespace: grafana
-  labels:
-    helm.sh/chart: grafana-8.12.0
-    app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: grafana
-subjects:
-- kind: ServiceAccount
-  name: grafana
-  namespace: grafana
 
 ---
 # Source: grafana/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: grafana
+  name: grafana-community
   namespace: grafana
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
 spec:
   type: ClusterIP
   ports:
     - name: service
       port: 80
       protocol: TCP
-      targetPort: 3000
+      targetPort: grafana
   selector:
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
+    app.kubernetes.io/instance: grafana-community
 
 ---
 # Source: grafana/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: grafana
+  name: grafana-community
   namespace: grafana
   labels:
-    helm.sh/chart: grafana-8.12.0
+    helm.sh/chart: grafana-14.7.0
     app.kubernetes.io/name: grafana
-    app.kubernetes.io/instance: grafana
-    app.kubernetes.io/version: "11.6.0"
+    app.kubernetes.io/instance: grafana-community
+    app.kubernetes.io/version: "13.3.2"
 spec:
   replicas: 1
   revisionHistoryLimit: 10
   selector:
     matchLabels:
       app.kubernetes.io/name: grafana
-      app.kubernetes.io/instance: grafana
+      app.kubernetes.io/instance: grafana-community
   strategy:
     type: RollingUpdate
   template:
     metadata:
       labels:
-        helm.sh/chart: grafana-8.12.0
         app.kubernetes.io/name: grafana
-        app.kubernetes.io/instance: grafana
-        app.kubernetes.io/version: "11.6.0"
+        app.kubernetes.io/instance: grafana-community
+        app.kubernetes.io/version: "13.3.2"
       annotations:
-        checksum/config: 5e628cf9162acf6a0243283331b1af5eaf40d61155b48fe67c11d15b4908728b
+        checksum/config: a3eb49e29f9a90324fdf3ac7179b46eddfb97127aca6f0df72a03becd911a02d
         checksum/sc-dashboard-provider-config: e70bf6a851099d385178a76de9757bb0bef8299da6d8443602590e44f05fdf24
         kubectl.kubernetes.io/default-container: grafana
     spec:
       
-      serviceAccountName: grafana
+      serviceAccountName: grafana-community
       automountServiceAccountToken: true
       shareProcessNamespace: false
       securityContext:
@@ -235,12 +201,16 @@ spec:
         runAsUser: 472
       initContainers:
         - name: init-chown-data
-          image: "docker.io/library/busybox:1.31.1"
+          image: "docker.io/library/busybox:1.38.0"
           imagePullPolicy: IfNotPresent
           securityContext:
             capabilities:
               add:
               - CHOWN
+              - DAC_OVERRIDE
+              drop:
+              - ALL
+            readOnlyRootFilesystem: false
             runAsNonRoot: false
             runAsUser: 0
             seccompProfile:
@@ -256,7 +226,7 @@ spec:
       enableServiceLinks: true
       containers:
         - name: grafana-sc-dashboard
-          image: "quay.io/kiwigrid/k8s-sidecar:1.30.0"
+          image: "quay.io/kiwigrid/k8s-sidecar:2.14.3"
           imagePullPolicy: IfNotPresent
           env:
             - name: METHOD
@@ -288,13 +258,14 @@ spec:
             capabilities:
               drop:
               - ALL
+            readOnlyRootFilesystem: true
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
             - name: sc-dashboard-volume
               mountPath: "/tmp/dashboards"
         - name: grafana-sc-datasources
-          image: "quay.io/kiwigrid/k8s-sidecar:1.30.0"
+          image: "quay.io/kiwigrid/k8s-sidecar:2.14.3"
           imagePullPolicy: IfNotPresent
           env:
             - name: METHOD
@@ -326,27 +297,34 @@ spec:
             capabilities:
               drop:
               - ALL
+            readOnlyRootFilesystem: true
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
             - name: sc-datasources-volume
               mountPath: "/etc/grafana/provisioning/datasources"
         - name: grafana
-          image: "docker.io/grafana/grafana:11.6.0"
+          image: "docker.io/grafana/grafana:13.3.2-distroless"
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
               - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
+            - name: tmp
+              mountPath: "/tmp"
             - name: config
               mountPath: "/etc/grafana/grafana.ini"
               subPath: grafana.ini
             - name: storage
               mountPath: "/var/lib/grafana"
+            - name: search
+              mountPath: "/var/lib/grafana-search"
             - name: sc-dashboard-volume
               mountPath: "/tmp/dashboards"
             - name: sc-dashboard-provider
@@ -390,33 +368,37 @@ spec:
               value: /var/lib/grafana/plugins
             - name: GF_PATHS_PROVISIONING
               value: /etc/grafana/provisioning
+            - name: GF_UNIFIED_STORAGE_INDEX_PATH
+              value: /var/lib/grafana-search/bleve
           livenessProbe:
             failureThreshold: 10
             httpGet:
-              path: /api/health
-              port: 3000
+              path: /healthz
+              port: grafana
             initialDelaySeconds: 60
             timeoutSeconds: 30
           readinessProbe:
             httpGet:
               path: /api/health
-              port: 3000
+              port: grafana
       volumes:
+        - name: tmp
+          emptyDir: {}
         - name: config
           configMap:
-            name: grafana
+            name: grafana-community
         - name: storage
           persistentVolumeClaim:
-            claimName: grafana
+            claimName: grafana-community
+        - name: search
+          emptyDir: {}
         - name: sc-dashboard-volume
-          emptyDir:
-            {}
+          emptyDir: {}
         - name: sc-dashboard-provider
           configMap:
-            name: grafana-config-dashboards
+            name: grafana-community-config-dashboards
         - name: sc-datasources-volume
-          emptyDir:
-            {}
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Secret
@@ -435,8 +417,8 @@ metadata:
   namespace: grafana
 spec:
   secretName: tls-cert
-  duration: 2160h # 90d
-  renewBefore: 720h # 30d
+  duration: 720h # 30d
+  renewBeforePercentage: 40
   privateKey:
     rotationPolicy: Always
   issuerRef:
@@ -458,8 +440,8 @@ spec:
     - kind: Rule
       match: Host(`grafana.makerspace.org.uk`)
       services:
-        - Kind: Service
-          name: grafana
+        - kind: Service
+          name: grafana-community
           port: 80
   tls:
     secretName: tls-cert

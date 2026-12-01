@@ -12,8 +12,8 @@ spec:
     - kind: Rule
       match: Host(`grafana.makerspace.org.uk`)
       services:
-        - Kind: Service
-          name: grafana
+        - kind: Service
+          name: grafana-community
           port: 80
   tls:
     secretName: tls-cert
