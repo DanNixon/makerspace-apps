@@ -24,7 +24,7 @@ spec:
       containers:
         - name: home-assistant
           # https://github.com/home-assistant/core/pkgs/container/home-assistant/versions
-          image: ghcr.io/home-assistant/home-assistant:2026.2.1
+          image: ghcr.io/home-assistant/home-assistant:2026.11.3
           ports:
             - name: http
               containerPort: 8123
@@ -62,8 +62,8 @@ metadata:
   namespace: homeassistant
 spec:
   secretName: tls-cert
-  duration: 2160h # 90d
-  renewBefore: 720h # 30d
+  duration: 720h # 30d
+  renewBeforePercentage: 40
   privateKey:
     rotationPolicy: Always
   issuerRef:

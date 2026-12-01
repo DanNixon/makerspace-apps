@@ -6,11 +6,12 @@
   echo "#"
   echo
 
+  # https://artifacthub.io/packages/helm/grafana-community/grafana
   helm template \
+    grafana-community \
     grafana \
-    grafana \
-    --repo https://grafana.github.io/helm-charts \
-    --version "8.12.0" \
+    --repo https://grafana-community.github.io/helm-charts \
+    --version "14.7.0" \
     --namespace grafana \
     --values src/values.yml
 
